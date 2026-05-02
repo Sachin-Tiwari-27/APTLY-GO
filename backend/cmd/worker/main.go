@@ -91,7 +91,7 @@ type EvalPayload struct {
 	UserID       string      `json:"user_id"`
 }
 
-func makeEvalHandler(pool interface{ Exec(context.Context, string, ...any) (interface{ RowsAffected() int64 }, error) }, orch *ai_orchestrator.Orchestrator) asynq.HandlerFunc {
+func makeEvalHandler(pool interface{}, orch *ai_orchestrator.Orchestrator) asynq.HandlerFunc {
 	return func(ctx context.Context, t *asynq.Task) error {
 		var p EvalPayload
 		if err := json.Unmarshal(t.Payload(), &p); err != nil {

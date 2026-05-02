@@ -9,7 +9,6 @@ import (
 
 	"github.com/aptlygo/backend/internal/ai_orchestrator"
 	"github.com/aptlygo/backend/internal/db"
-	"github.com/aptlygo/backend/internal/middleware"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

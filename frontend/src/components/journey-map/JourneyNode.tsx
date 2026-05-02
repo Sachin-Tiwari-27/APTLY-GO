@@ -3,7 +3,10 @@
 import { memo } from "react";
 import { Handle, Position } from "reactflow";
 import { motion } from "framer-motion";
-import { Lock, CheckCircle, XCircle, Play, SkipForward, Star, Swords, AlertTriangle, BookOpen } from "lucide-react";
+import {
+  Lock, CheckCircle, XCircle, Play,
+  SkipForward, Star, Swords, BookOpen, AlertTriangle,
+} from "lucide-react";
 import type { MapNode, NodeStatus, NodeType } from "@/lib/types";
 import { clsx } from "clsx";
 
@@ -12,87 +15,135 @@ interface Props {
   selected: boolean;
 }
 
-// Status → visual config
-const statusConfig: Record<NodeStatus, { ring: string; bg: string; text: string; icon: typeof Lock }> = {
-  locked:      { ring: "border-gray-600",  bg: "bg-gray-800",   text: "text-gray-500",  icon: Lock },
-  available:   { ring: "border-blue-500",  bg: "bg-blue-950",   text: "text-blue-300",  icon: Play },
-  in_progress: { ring: "border-amber-400", bg: "bg-amber-950",  text: "text-amber-300", icon: BookOpen },
-  completed:   { ring: "border-emerald-500", bg: "bg-emerald-950", text: "text-emerald-300", icon: CheckCircle },
-  failed:      { ring: "border-red-500",   bg: "bg-red-950",    text: "text-red-400",   icon: XCircle },
-  skipped:     { ring: "border-purple-500", bg: "bg-purple-950", text: "text-purple-400", icon: SkipForward },
+const STATUS_RING: Record<NodeStatus, string> = {
+  locked:      "border-gray-600",
+  available:   "border-blue-500",
+  in_progress: "border-amber-400",
+  completed:   "border-emerald-500",
+  failed:      "border-red-500",
+  skipped:     "border-purple-500",
 };
 
-// Node type → shape hint
-const typeConfig: Record<NodeType, { shape: string; icon: typeof Star }> = {
-  topic:      { shape: "rounded-xl",    icon: BookOpen },
-  assessment: { shape: "rotate-45",     icon: AlertTriangle },
-  milestone:  { shape: "rounded-full",  icon: Star },
-  event:      { shape: "rounded-lg",    icon: Star },
-  boss:       { shape: "rounded-lg",    icon: Swords },
+const STATUS_BG: Record<NodeStatus, string> = {
+  locked:      "bg-gray-800/80",
+  available:   "bg-blue-950/80",
+  in_progress: "bg-amber-950/80",
+  completed:   "bg-emerald-950/80",
+  failed:      "bg-red-950/80",
+  skipped:     "bg-purple-950/80",
 };
 
-const difficultyBadge: Record<string, string> = {
-  easy:   "bg-green-900 text-green-300",
-  medium: "bg-yellow-900 text-yellow-300",
-  hard:   "bg-red-900 text-red-300",
+const STATUS_TEXT: Record<NodeStatus, string> = {
+  locked:      "text-gray-500",
+  available:   "text-blue-300",
+  in_progress: "text-amber-300",
+  completed:   "text-emerald-300",
+  failed:      "text-red-400",
+  skipped:     "text-purple-400",
+};
+
+const STATUS_ICON: Record<NodeStatus, typeof Lock> = {
+  locked:      Lock,
+  available:   Play,
+  in_progress: BookOpen,
+  completed:   CheckCircle,
+  failed:      XCircle,
+  skipped:     SkipForward,
+};
+
+// Node type → icon (shown in top-right badge)
+const TYPE_ICON: Partial<Record<NodeType, typeof Star>> = {
+  milestone:  Star,
+  assessment: AlertTriangle,
+  boss:       Swords,
+};
+
+const DIFF_BADGE: Record<string, string> = {
+  easy:   "bg-green-900/70 text-green-300",
+  medium: "bg-yellow-900/70 text-yellow-300",
+  hard:   "bg-red-900/70 text-red-300",
 };
 
 export const JourneyNodeComponent = memo(({ data }: Props) => {
-  const sc  = statusConfig[data.status] ?? statusConfig.locked;
-  const tc  = typeConfig[data.type] ?? typeConfig.topic;
-  const Icon = sc.icon;
+  const ring    = STATUS_RING[data.status] ?? STATUS_RING.locked;
+  const bg      = STATUS_BG[data.status]   ?? STATUS_BG.locked;
+  const textCol = STATUS_TEXT[data.status] ?? STATUS_TEXT.locked;
+  const Icon    = STATUS_ICON[data.status] ?? Lock;
+  const TypeIcon = TYPE_ICON[data.type];
 
   const isActive    = data.status === "available" || data.status === "in_progress";
   const isCompleted = data.status === "completed";
+  const isLocked    = data.status === "locked";
 
   return (
     <>
-      <Handle type="target" position={Position.Top} className="!bg-gray-600 !w-2 !h-2" />
+      <Handle
+        type="target"
+        position={Position.Top}
+        className="!bg-gray-500 !border-gray-600 !w-2 !h-2"
+      />
 
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
+        initial={{ scale: 0.7, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
         className={clsx(
-          "relative w-40 border-2 p-3 cursor-pointer select-none",
-          "transition-all duration-200 hover:scale-105 hover:shadow-lg",
-          sc.bg, sc.ring, tc.shape,
-          isActive && "animate-glow shadow-lg shadow-blue-500/20",
-          isCompleted && "shadow-emerald-500/10",
+          "relative w-44 border-2 rounded-2xl p-3 select-none",
+          "transition-all duration-200 backdrop-blur-sm",
+          bg, ring,
+          isLocked ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:scale-105 hover:shadow-xl",
+          isActive && "shadow-lg",
+          isCompleted && "opacity-90",
         )}
       >
-        {/* Active pulse ring */}
+        {/* Pulse ring for active nodes */}
         {isActive && (
           <motion.div
-            className="absolute -inset-1 rounded-xl border-2 border-blue-400 opacity-60"
-            animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.2, 0.6] }}
-            transition={{ repeat: Infinity, duration: 2 }}
+            className={clsx(
+              "absolute -inset-1 rounded-2xl border-2 pointer-events-none",
+              data.status === "available"   && "border-blue-400",
+              data.status === "in_progress" && "border-amber-400",
+            )}
+            animate={{ opacity: [0.7, 0.1, 0.7], scale: [1, 1.04, 1] }}
+            transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
           />
         )}
 
-        {/* Header row */}
-        <div className="flex items-center gap-2 mb-1.5">
-          <Icon className={clsx("w-4 h-4 flex-shrink-0", sc.text)} />
-          <span className={clsx("text-xs font-semibold uppercase tracking-wide", sc.text)}>
-            {data.type}
+        {/* Type badge (top-right) */}
+        {TypeIcon && (
+          <div className="absolute -top-2 -right-2 w-5 h-5 bg-gray-800 border border-gray-600
+                          rounded-full flex items-center justify-center">
+            <TypeIcon className="w-3 h-3 text-gray-300" />
+          </div>
+        )}
+
+        {/* Status row */}
+        <div className="flex items-center gap-1.5 mb-2">
+          <Icon className={clsx("w-3.5 h-3.5 shrink-0", textCol)} />
+          <span className={clsx("text-xs font-semibold uppercase tracking-wide", textCol)}>
+            {data.status.replace("_", " ")}
           </span>
         </div>
 
         {/* Title */}
-        <p className="text-gray-100 text-xs font-medium leading-snug line-clamp-2 mb-2">
+        <p className="text-gray-100 text-xs font-semibold leading-snug line-clamp-2 mb-2.5 min-h-[2.5rem]">
           {data.title}
         </p>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between">
-          <span className={clsx("badge text-xs", difficultyBadge[data.difficulty])}>
+        {/* Footer: difficulty + XP */}
+        <div className="flex items-center justify-between gap-1">
+          <span className={clsx("text-xs px-1.5 py-0.5 rounded font-medium", DIFF_BADGE[data.difficulty])}>
             {data.difficulty}
           </span>
           <span className="text-yellow-400 text-xs font-bold">+{data.rewards.xp} XP</span>
         </div>
       </motion.div>
 
-      <Handle type="source" position={Position.Bottom} className="!bg-gray-600 !w-2 !h-2" />
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        className="!bg-gray-500 !border-gray-600 !w-2 !h-2"
+      />
     </>
   );
 });

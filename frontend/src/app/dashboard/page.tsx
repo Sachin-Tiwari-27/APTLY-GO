@@ -86,7 +86,7 @@ export default function DashboardPage() {
         <h1 className="text-xl font-bold text-gray-100">
           Aptly <span className="text-brand-400">Go</span>
         </h1>
-        <Link href="/onboarding/new" className="btn-primary flex items-center gap-2 text-sm">
+        <Link href="/onboarding" className="btn-primary flex items-center gap-2 text-sm">
           <Plus className="w-4 h-4" />
           New Journey
         </Link>
@@ -185,7 +185,7 @@ export default function DashboardPage() {
           ) : (
             <div className="card text-center py-12">
               <p className="text-gray-500 mb-4">No journeys yet. Start your first one!</p>
-              <Link href="/onboarding/new" className="btn-primary inline-flex items-center gap-2">
+              <Link href="/onboarding" className="btn-primary inline-flex items-center gap-2">
                 <Plus className="w-4 h-4" />
                 Create Journey
               </Link>
